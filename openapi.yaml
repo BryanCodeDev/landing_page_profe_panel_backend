@@ -1,0 +1,194 @@
+openapi: 3.0.0
+info:
+  title: Servysol API
+  description: API for educational platform file management and authentication
+  version: 1.0.0
+  contact:
+    name: Servysol
+    url: https://servysol.com
+
+servers:
+  - url: http://localhost:5000/api
+    description: Local development server
+  - url: https://api.servysol.com
+    description: Production server
+
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate user
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - username
+                - password
+              properties:
+                username:
+                  type: string
+                  description: Admin username
+                password:
+                  type: string
+                  description: Admin password
+      responses:
+        '200':
+          description: Successful authentication
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    description: JWT token
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      username:
+                        type: string
+        '400':
+          description: Invalid input
+        '401':
+          description: Invalid credentials
+        '429':
+          description: Too many login attempts
+
+  /auth/verify:
+    get:
+      summary: Verify JWT token
+      tags:
+        - Authentication
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Token is valid
+        '401':
+          description: Invalid or missing token
+
+  /files/upload:
+    post:
+      summary: Upload file to S3
+      tags:
+        - Files
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                folder:
+                  type: string
+                  description: Optional folder path
+      responses:
+        '200':
+          description: File uploaded successfully
+        '400':
+          description: No file uploaded
+        '401':
+          description: Unauthorized
+
+  /files/{fileKey}:
+    delete:
+      summary: Delete file from S3
+      tags:
+        - Files
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: fileKey
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: File deleted successfully
+        '500':
+          description: Server error
+
+  /files:
+    get:
+      summary: List files in S3
+      tags:
+        - Files
+      parameters:
+        - in: query
+          name: folder
+          schema:
+            type: string
+          description: Filter by folder
+      responses:
+        '200':
+          description: List of files
+
+  /files/presigned/{fileKey}:
+    get:
+      summary: Generate presigned URL for file
+      tags:
+        - Files
+      parameters:
+        - in: path
+          name: fileKey
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Presigned URL generated
+        '500':
+          description: Server error
+
+  /content/{module}:
+    get:
+      summary: Get content by module
+      tags:
+        - Content
+      parameters:
+        - in: path
+          name: module
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Content retrieved
+
+  /health:
+    get:
+      summary: Health check
+      tags:
+        - System
+      responses:
+        '200':
+          description: Server is healthy
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+tags:
+  - name: Authentication
+    description: User authentication endpoints
+  - name: Files
+    description: File management endpoints
+  - name: Content
+    description: Content delivery endpoints
+  - name: System
+    description: System health endpoints

@@ -1,0 +1,21 @@
+{
+  "services": [
+    {
+      "name": "backend",
+      "type": "node",
+      "buildCommand": "npm install",
+      "startCommand": "npm start",
+      "envVars": [
+        "PORT",
+        "FRONTEND_URL",
+        "JWT_SECRET",
+        "ADMIN_USER",
+        "ADMIN_PASSWORD",
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY",
+        "AWS_REGION",
+        "AWS_S3_BUCKET"
+      ]
+    }
+  ]
+}
